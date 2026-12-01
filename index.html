@@ -44,13 +44,114 @@
         };
     </script>
     <style>
+        html {
+            font-size: 16px;
+            transition: font-size 0.15s ease-out;
+        }
+        html[data-zoom="large"] {
+            font-size: 18.5px;
+        }
+        html[data-zoom="xlarge"] {
+            font-size: 21px;
+        }
+
         body {
-            background: radial-gradient(circle at top right, rgba(207, 160, 56, 0.14), transparent 45%),
-                        radial-gradient(circle at top left, rgba(184, 41, 61, 0.10), transparent 45%),
+            background: radial-gradient(circle at top right, rgba(207, 160, 56, 0.16), transparent 45%),
+                        radial-gradient(circle at top left, rgba(184, 41, 61, 0.12), transparent 45%),
                         #0d2b23;
             min-height: 100vh;
             overflow-x: hidden;
         }
+
+        /* Girlanda lampek choinkowych na pełną szerokość ekranu */
+        .lights-string {
+            position: relative;
+            z-index: 15;
+            width: 100%;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: flex-start;
+            padding: 0 0.5rem;
+            margin-bottom: 0.5rem;
+            pointer-events: none;
+        }
+        .lights-string::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(245, 215, 142, 0.35);
+            border-radius: 9999px;
+        }
+        .bulb-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 4px;
+        }
+        .bulb-item:nth-child(even) {
+            margin-top: 9px;
+        }
+        .bulb-cap {
+            width: 7px;
+            height: 5px;
+            border-radius: 2px 2px 0 0;
+            background: #292524;
+        }
+        .bulb-glass {
+            width: 11px;
+            height: 15px;
+            border-radius: 50% 50% 45% 45%;
+            animation: gentleGlow 3.2s ease-in-out infinite;
+        }
+        .bulb-item:nth-child(4n+1) .bulb-glass {
+            background: #f5d78e;
+            box-shadow: 0 0 10px rgba(245, 215, 142, 0.85);
+            animation-delay: 0s;
+        }
+        .bulb-item:nth-child(4n+2) .bulb-glass {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+            animation-delay: 0.7s;
+        }
+        .bulb-item:nth-child(4n+3) .bulb-glass {
+            background: #fffdf9;
+            box-shadow: 0 0 10px rgba(255, 253, 249, 0.8);
+            animation-delay: 1.4s;
+        }
+        .bulb-item:nth-child(4n+4) .bulb-glass {
+            background: #34d399;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+            animation-delay: 2.1s;
+        }
+
+        @keyframes gentleGlow {
+            0%, 100% {
+                opacity: 0.95;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.55;
+                transform: scale(0.95);
+            }
+        }
+
+        /* Subtelne choinki w dolnych rogach */
+        .corner-trees {
+            position: fixed;
+            inset: auto 0 0 0;
+            pointer-events: none;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 0.75rem;
+            opacity: 0.22;
+        }
+
         .snow-dot {
             position: fixed;
             top: -12px;
@@ -60,6 +161,21 @@
             z-index: 0;
             animation: snowfall linear infinite;
         }
+
+        /* W trybie powiększenia wyłączamy ruchome ozdoby dla spokojnego czytania */
+        html[data-zoom="large"] #snow-layer,
+        html[data-zoom="xlarge"] #snow-layer,
+        html[data-zoom="large"] .bulb-glass,
+        html[data-zoom="xlarge"] .bulb-glass {
+            animation: none;
+        }
+        html[data-zoom="large"] #snow-layer,
+        html[data-zoom="xlarge"] #snow-layer,
+        html[data-zoom="large"] .corner-trees,
+        html[data-zoom="xlarge"] .corner-trees {
+            display: none;
+        }
+
         @keyframes snowfall {
             0% {
                 transform: translateY(-10px) translateX(0);
@@ -76,10 +192,31 @@
                 opacity: 0;
             }
         }
+
         .card-surface {
-            background: rgba(255, 253, 249, 0.97);
-            box-shadow: 0 20px 45px -18px rgba(4, 18, 14, 0.55), 0 0 0 1px rgba(207, 160, 56, 0.25);
+            background: rgba(255, 253, 249, 0.985);
+            box-shadow: 0 20px 45px -18px rgba(4, 18, 14, 0.58), 0 0 0 1px rgba(207, 160, 56, 0.32);
         }
+
+        html[data-zoom="large"] .card-surface,
+        html[data-zoom="xlarge"] .card-surface {
+            background: #fffdf9;
+            box-shadow: 0 20px 45px -18px rgba(4, 18, 14, 0.65), 0 0 0 2px rgba(207, 160, 56, 0.5);
+        }
+
+        html[data-zoom="large"] input[type="text"],
+        html[data-zoom="large"] textarea,
+        html[data-zoom="xlarge"] input[type="text"],
+        html[data-zoom="xlarge"] textarea {
+            border-color: #78716c;
+        }
+
+        html[data-zoom="large"] input[type="checkbox"],
+        html[data-zoom="xlarge"] input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
         .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -90,15 +227,84 @@
         }
     </style>
 </head>
-<body class="text-stone-800 antialiased selection:bg-berry-600 selection:text-white">
+<body class="text-stone-900 antialiased selection:bg-berry-600 selection:text-white">
     <!-- Subtelne płatki śniegu w tle -->
     <div id="snow-layer" aria-hidden="true"></div>
+
+    <!-- Delikatne choinki w dolnych rogach -->
+    <div class="corner-trees" aria-hidden="true">
+        <svg width="150" height="190" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="68" y="152" width="14" height="30" rx="3" fill="#78350f"/>
+            <polygon points="75,14 34,76 116,76" fill="#164236"/>
+            <polygon points="75,52 24,120 126,120" fill="#1b5243"/>
+            <polygon points="75,92 16,160 134,160" fill="#164236"/>
+            <circle cx="75" cy="12" r="5" fill="#f5d78e"/>
+            <circle cx="58" cy="70" r="3" fill="#f5d78e"/>
+            <circle cx="92" cy="108" r="3" fill="#fca5a5"/>
+            <circle cx="50" cy="145" r="3" fill="#fef08a"/>
+        </svg>
+
+        <svg width="135" height="175" viewBox="0 0 135 175" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden sm:block">
+            <rect x="61" y="140" width="13" height="28" rx="3" fill="#78350f"/>
+            <polygon points="67,16 30,72 104,72" fill="#164236"/>
+            <polygon points="67,50 20,112 114,112" fill="#1b5243"/>
+            <polygon points="67,86 14,148 120,148" fill="#164236"/>
+            <circle cx="67" cy="14" r="4.5" fill="#f5d78e"/>
+            <circle cx="84" cy="68" r="3" fill="#fef08a"/>
+            <circle cx="46" cy="104" r="3" fill="#fca5a5"/>
+            <circle cx="88" cy="136" r="3" fill="#f5d78e"/>
+        </svg>
+    </div>
 
     <!-- Kontener powiadomień (bez alert/confirm) -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
+    <!-- Girlanda lampek choinkowych na pełną szerokość ekranu -->
+    <div id="christmas-lights-bar" class="lights-string w-full" aria-hidden="true"></div>
+
     <!-- Główna struktura strony -->
-    <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-7">
+    <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pb-8 pt-2">
+        <!-- Pasek dostępności (powiększenie widoku) -->
+        <div class="flex justify-center sm:justify-end mb-4 mt-2">
+            <div
+                role="group"
+                aria-label="Powiększenie widoku"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-pine-950/85 border border-gold-400/40 shadow-lg backdrop-blur-xs"
+            >
+                <span class="text-xs font-semibold text-parchment-100/90 flex items-center gap-1.5 mr-1">
+                    <i data-lucide="eye" class="w-4 h-4 text-gold-300"></i>
+                    <span>Rozmiar widoku:</span>
+                </span>
+                <button
+                    type="button"
+                    data-zoom-btn="normal"
+                    aria-pressed="true"
+                    title="Standardowy rozmiar (100%)"
+                    class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-bold transition"
+                >
+                    A
+                </button>
+                <button
+                    type="button"
+                    data-zoom-btn="large"
+                    aria-pressed="false"
+                    title="Powiększony rozmiar (115%)"
+                    class="zoom-btn px-2.5 py-1 rounded-xl text-sm font-bold transition"
+                >
+                    A+
+                </button>
+                <button
+                    type="button"
+                    data-zoom-btn="xlarge"
+                    aria-pressed="false"
+                    title="Duże powiększenie (130%)"
+                    class="zoom-btn px-2.5 py-1 rounded-xl text-base font-bold transition"
+                >
+                    A++
+                </button>
+            </div>
+        </div>
+
         <!-- Nagłówek świąteczny -->
         <header class="text-center mb-5 sm:mb-7">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pine-800/90 border border-gold-400/40 text-gold-300 text-xs font-semibold tracking-wide mb-3 shadow">
@@ -109,24 +315,24 @@
             <h1 class="font-serif text-3xl sm:text-5xl font-bold text-parchment-50 tracking-tight drop-shadow">
                 List do Świętego Mikołaja
             </h1>
-            <p class="text-parchment-100/85 text-sm sm:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
+            <p class="text-parchment-100/90 text-sm sm:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
                 Podziel się swoimi inspiracjami z bliskimi, zaklepuj prezenty bez dublowania i chroń niespodziankę aż do Wigilii.
             </p>
         </header>
 
         <!-- 1. GÓRNY PASEK GRUPY I TOŻSAMOŚCI -->
         <section class="card-surface rounded-3xl p-4 sm:p-6 mb-5">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-stone-200/80">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-stone-200/90">
                 <!-- Nazwa grupy oraz status -->
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span id="group-mode-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pine-800/10 text-pine-900">
+                        <span id="group-mode-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pine-800/12 text-pine-950">
                             Aktywna grupa
                         </span>
-                        <span id="group-code-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-parchment-200 text-stone-700 border border-stone-300/80">
+                        <span id="group-code-badge" class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-parchment-200 text-stone-800 border border-stone-300">
                             kod: ...
                         </span>
-                        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+                        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950">
                             <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                             <span>Łączenie z pokojem...</span>
                         </span>
@@ -139,12 +345,12 @@
                             id="group-name-input"
                             aria-label="Nazwa grupy"
                             placeholder="Nazwa grupy (np. Rodzinka 2026)"
-                            class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm font-semibold text-pine-950 transition"
+                            class="w-full sm:w-72 px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm font-semibold text-pine-950 transition"
                         >
                         <button
                             type="button"
                             id="save-group-name-btn"
-                            class="px-3.5 py-2 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shadow-sm shrink-0"
+                            class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shadow-sm shrink-0"
                         >
                             <i data-lucide="check" class="w-4 h-4"></i>
                             <span>Zapisz nazwę</span>
@@ -194,29 +400,29 @@
                                 id="identity-input"
                                 list="group-members-datalist"
                                 placeholder="Wpisz lub wybierz swoje imię..."
-                                class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 read-only:bg-stone-100 read-only:text-stone-500 read-only:border-stone-200 read-only:cursor-not-allowed transition"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 read-only:bg-stone-100 read-only:text-stone-600 read-only:border-stone-300 read-only:cursor-not-allowed transition"
                             >
                             <datalist id="group-members-datalist"></datalist>
                             <button
                                 type="button"
                                 id="save-identity-btn"
-                                class="px-4 py-2 rounded-xl bg-pine-900 hover:bg-pine-950 text-parchment-50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shrink-0"
+                                class="px-4 py-2.5 rounded-xl bg-pine-900 hover:bg-pine-950 text-parchment-50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shrink-0"
                             >
                                 <span>Ustaw tożsamość</span>
                             </button>
                             <button
                                 type="button"
                                 id="edit-identity-btn"
-                                class="hidden px-4 py-2 rounded-xl bg-parchment-200 hover:bg-parchment-100 text-pine-950 border border-stone-300 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shrink-0"
+                                class="hidden px-4 py-2.5 rounded-xl bg-parchment-200 hover:bg-parchment-100 text-pine-950 border border-stone-300 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shrink-0"
                             >
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 <span>Edytuj tożsamość</span>
                             </button>
                         </div>
-                        <p id="identity-warning-text" class="hidden mt-1.5 text-xs font-medium text-berry-700"></p>
+                        <p id="identity-warning-text" class="hidden mt-1.5 text-xs font-semibold text-berry-700"></p>
                     </div>
                 </div>
-                <p id="identity-helper-text" class="text-xs text-stone-600 md:text-right md:pt-2">
+                <p id="identity-helper-text" class="text-xs text-stone-700 md:text-right md:pt-2.5 leading-relaxed">
                     Twoja tożsamość chroni niespodzianki na Twoim własnym liście.
                 </p>
             </div>
@@ -264,7 +470,7 @@
                             <span class="w-8 h-8 rounded-xl bg-pine-800 text-gold-300 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
                             <div>
                                 <h2 class="font-serif text-xl sm:text-2xl font-bold text-pine-950">Zainteresowania i pasje</h2>
-                                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                                <p class="text-xs sm:text-sm text-stone-700 mt-0.5 leading-relaxed">
                                     Zaznacz klimaty, które lubisz na co dzień, i dopisz kilka słów o tym, co Cię kręci.
                                 </p>
                             </div>
@@ -272,26 +478,26 @@
                         <button
                             type="button"
                             id="clear-form-btn"
-                            class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-600 hover:text-berry-700 hover:bg-berry-600/10 border border-stone-200 transition inline-flex items-center gap-1.5 shrink-0"
+                            class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:text-berry-700 hover:bg-berry-600/10 border border-stone-300 transition inline-flex items-center gap-1.5 shrink-0"
                         >
                             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                             <span>Wyczyść pola</span>
                         </button>
                     </div>
 
-                    <div id="interests-tags-container" class="flex flex-wrap gap-2 mb-4">
+                    <div id="interests-tags-container" class="flex flex-wrap gap-2.5 mb-4">
                         <!-- Renderowane przez JS -->
                     </div>
 
                     <div>
-                        <label for="interests-notes-input" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                        <label for="interests-notes-input" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
                             Więcej o moich zainteresowaniach
                         </label>
                         <textarea
                             id="interests-notes-input"
                             rows="2"
                             placeholder="Np. Uwielbiam kryminały skandynawskie, wieczory z herbatą i spacery po lesie..."
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 transition"
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 transition"
                         ></textarea>
                     </div>
                 </section>
@@ -302,7 +508,7 @@
                         <span class="w-8 h-8 rounded-xl bg-berry-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
                         <div>
                             <h2 class="font-serif text-xl sm:text-2xl font-bold text-pine-950">Z jakich dziedzin lubię dostawać prezenty</h2>
-                            <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                            <p class="text-xs sm:text-sm text-stone-700 mt-0.5 leading-relaxed">
                                 Wybierz checkboxy z ulubionymi dziedzinami lub dopisz własną pozycję i od razu ją zaznacz.
                             </p>
                         </div>
@@ -313,7 +519,7 @@
                     </div>
 
                     <!-- Dodawanie własnej dziedziny -->
-                    <div class="bg-parchment-100 border border-gold-400/50 rounded-2xl p-3.5 sm:p-4 mb-4">
+                    <div class="bg-parchment-100 border border-gold-400/60 rounded-2xl p-3.5 sm:p-4 mb-4">
                         <label for="custom-category-input" class="block text-xs font-bold uppercase tracking-wider text-pine-950 mb-2">
                             Dopisz własną dziedzinę prezentową
                         </label>
@@ -322,7 +528,7 @@
                                 type="text"
                                 id="custom-category-input"
                                 placeholder="Np. Ceramika użytkowa, Akcesoria do parzenia kawy, Rośliny..."
-                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 transition"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 transition"
                             >
                             <button
                                 type="button"
@@ -336,14 +542,14 @@
                     </div>
 
                     <div>
-                        <label for="categories-tip-input" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                        <label for="categories-tip-input" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
                             Podpowiedź do wybranych dziedzin (ulubione kolory, smaki, marki lub jakie warsztaty)
                         </label>
                         <input
                             type="text"
                             id="categories-tip-input"
                             placeholder="Np. Ciepłe kolory, herbaty liściaste; warsztaty np. ceramiczne, haftu, parzenia kawy lub spektakl..."
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 transition"
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 transition"
                         >
                     </div>
                 </section>
@@ -354,34 +560,34 @@
                         <span class="w-8 h-8 rounded-xl bg-pine-800 text-gold-300 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
                         <div>
                             <h2 class="font-serif text-xl sm:text-2xl font-bold text-pine-950">O czym marzę w tym roku</h2>
-                            <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                            <p class="text-xs sm:text-sm text-stone-700 mt-0.5 leading-relaxed">
                                 Konkretne pomysły prezentowe — możesz dodać kolor, rozmiar lub link.
                             </p>
                         </div>
                     </div>
 
-                    <div class="bg-parchment-100/90 border border-stone-200 rounded-2xl p-3.5 sm:p-4 mb-4">
+                    <div class="bg-parchment-100/90 border border-stone-300 rounded-2xl p-3.5 sm:p-4 mb-4">
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                             <div class="sm:col-span-6">
-                                <label for="dream-title-input" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                <label for="dream-title-input" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">
                                     Nazwa prezentu
                                 </label>
                                 <input
                                     type="text"
                                     id="dream-title-input"
                                     placeholder="Np. Ciepły koc wełniany"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 transition"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 transition"
                                 >
                             </div>
                             <div class="sm:col-span-6">
-                                <label for="dream-details-input" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                <label for="dream-details-input" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">
                                     Kolor / rozmiar / link (opcjonalnie)
                                 </label>
                                 <input
                                     type="text"
                                     id="dream-details-input"
                                     placeholder="Np. Butelkowa zieleń, 150x200, https://..."
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 transition"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 transition"
                                 >
                             </div>
                         </div>
@@ -389,7 +595,7 @@
                             <button
                                 type="button"
                                 id="add-dream-btn"
-                                class="px-4 py-2 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition shadow-sm"
+                                class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition shadow-sm"
                             >
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                                 <span>Dodaj marzenie do listy</span>
@@ -405,19 +611,19 @@
                 <!-- Sekcja 4: Czego lepiej nie kupować -->
                 <section class="card-surface rounded-3xl p-5 sm:p-7">
                     <div class="flex items-center gap-2.5 mb-2">
-                        <span class="w-7 h-7 rounded-lg bg-stone-200 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                        <span class="w-7 h-7 rounded-lg bg-stone-200 text-stone-800 font-bold text-xs flex items-center justify-center shrink-0">4</span>
                         <label for="avoid-input" class="font-serif text-lg sm:text-xl font-bold text-pine-950">
-                            Czego lepiej nie kupować <span class="text-xs font-sans font-normal text-stone-500">(opcjonalnie)</span>
+                            Czego lepiej nie kupować <span class="text-xs font-sans font-normal text-stone-600">(opcjonalnie)</span>
                         </label>
                     </div>
-                    <p class="text-xs text-stone-600 mb-2.5">
+                    <p class="text-xs sm:text-sm text-stone-700 mb-2.5">
                         Czego nie potrzebuję lub nie używam (np. alergie, nietrafione gadżety).
                     </p>
                     <textarea
                         id="avoid-input"
                         rows="3"
                         placeholder="Np. Figurki zbierające kurz, perfumy z nutą wanilii, rzeczy w rozmiarze S..."
-                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 transition"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 transition"
                     ></textarea>
                 </section>
 
@@ -426,7 +632,7 @@
                     <button
                         type="button"
                         id="copy-letter-text-btn"
-                        class="px-5 py-3 rounded-2xl bg-parchment-200 hover:bg-parchment-100 text-pine-950 border border-stone-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition"
+                        class="px-5 py-3.5 rounded-2xl bg-parchment-200 hover:bg-parchment-100 text-pine-950 border border-stone-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition"
                     >
                         <i data-lucide="copy" class="w-4 h-4"></i>
                         <span>Kopiuj treść listu</span>
@@ -459,13 +665,13 @@
         </section>
 
         <!-- DYSKRETNA STOPKA Z OPCJĄ ZAŁOŻENIA OSOBNEJ GRUPY (DLA ZAPROSZONYCH GOŚCI) -->
-        <footer id="invited-footer-bar" class="hidden mt-8 pt-4 border-t border-parchment-100/15 text-center">
-            <p class="text-xs text-parchment-100/65">
+        <footer id="invited-footer-bar" class="hidden mt-8 pt-4 border-t border-parchment-100/20 text-center">
+            <p class="text-xs sm:text-sm text-parchment-100/80">
                 Chcesz stworzyć osobną grupę prezentową dla innej rodziny lub znajomych?
                 <button
                     type="button"
                     id="footer-new-group-btn"
-                    class="underline decoration-gold-400/70 text-gold-300 hover:text-gold-400 font-semibold ml-1 transition"
+                    class="underline decoration-gold-400 text-gold-300 hover:text-gold-400 font-semibold ml-1 transition"
                 >
                     Załóż nową grupę
                 </button>
@@ -473,20 +679,82 @@
         </footer>
     </div>
 
+    <!-- MODAL WEJŚCIA PO ID LUB UTWORZENIA GRUPY (GDY BRAK ID W ADRESIE) -->
+    <div id="group-entry-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+        <div class="card-surface rounded-3xl max-w-lg w-full p-6 sm:p-7 relative max-h-[92vh] overflow-y-auto custom-scrollbar">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pine-800/12 text-pine-950 text-xs font-bold mb-2">
+                <span>🎄</span>
+                <span>Wybór pokoju prezentowego</span>
+            </div>
+            <h2 class="font-serif text-2xl font-bold text-pine-950 mb-1">
+                Wejdź do grupy lub załóż nową
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-700 mb-5 leading-relaxed">
+                Wpisz ID istniejącej grupy (albo wklej jej link), żeby dołączyć do bliskich, albo utwórz zupełnie nową grupę.
+            </p>
+
+            <!-- Wariant A: Wejście po ID grupy -->
+            <div class="bg-parchment-100 border border-stone-300 rounded-2xl p-4 mb-4">
+                <label for="entry-group-id-input" class="block text-xs font-bold uppercase tracking-wider text-pine-950 mb-1.5">
+                    Mam już ID grupy (lub link)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                        type="text"
+                        id="entry-group-id-input"
+                        placeholder="Np. GRU-A1B2C3 lub cały link..."
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm font-mono text-stone-900 transition"
+                    >
+                    <button
+                        type="button"
+                        id="entry-join-group-btn"
+                        class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition shadow-sm shrink-0"
+                    >
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Wejdź do grupy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Wariant B: Utworzenie nowej grupy -->
+            <div class="bg-white border border-gold-400/70 rounded-2xl p-4">
+                <label for="entry-new-group-name-input" class="block text-xs font-bold uppercase tracking-wider text-berry-700 mb-1.5">
+                    Albo utwórz nową grupę
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                        type="text"
+                        id="entry-new-group-name-input"
+                        placeholder="Nazwa nowej grupy (opcjonalnie, np. Rodzinka 2026)"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-parchment-50 border border-stone-300 focus:border-berry-600 focus:ring-2 focus:ring-berry-600/20 outline-none text-sm text-stone-900 transition"
+                    >
+                    <button
+                        type="button"
+                        id="entry-create-group-btn"
+                        class="px-4 py-2.5 rounded-xl bg-berry-600 hover:bg-berry-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 transition shadow-sm shrink-0"
+                    >
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Nowa grupa</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL TWORZENIA NOWEJ GRUPY -->
     <div id="new-group-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
-        <div class="card-surface rounded-3xl max-w-md w-full p-6 relative">
+        <div class="card-surface rounded-3xl max-w-md w-full p-6 relative max-h-[92vh] overflow-y-auto custom-scrollbar">
             <button
                 type="button"
                 id="close-new-group-modal-btn"
                 aria-label="Zamknij okno"
-                class="absolute top-4 right-4 p-2 rounded-xl text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition"
+                class="absolute top-4 right-4 p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition"
             >
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
             <h2 class="font-serif text-2xl font-bold text-pine-950 mb-1.5">Nowa grupa prezentowa</h2>
-            <p class="text-xs sm:text-sm text-stone-600 mb-4">
+            <p class="text-xs sm:text-sm text-stone-700 mb-4 leading-relaxed">
                 Utworzy świeży pokój z własnym linkiem, idealny dla kolejnej rodziny lub paczki znajomych.
             </p>
 
@@ -497,14 +765,14 @@
                 type="text"
                 id="new-group-name-input"
                 placeholder="Np. Ekipa z pracy 2026"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-800 mb-4 transition"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-800/20 outline-none text-sm text-stone-900 mb-4 transition"
             >
 
             <div class="flex justify-end gap-2.5">
                 <button
                     type="button"
                     id="cancel-new-group-btn"
-                    class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-sm font-semibold transition"
+                    class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-800 hover:bg-stone-100 text-sm font-semibold transition"
                 >
                     Anuluj
                 </button>
@@ -590,15 +858,17 @@
         let unsubscribeGroupMeta = null;
         let unsubscribeLetters = null;
 
-        let isInvitedLinkMode = detectInvitedLinkMode();
-        let currentGroupId = resolveGroupIdFromUrl();
+        const hasInitialGroupId = hasExplicitGroupIdInUrl();
+        let isInvitedLinkMode = hasInitialGroupId;
+        let currentGroupId = resolveGroupIdFromUrl() || '';
         let currentGroupMeta = {
-            id: currentGroupId,
+            id: currentGroupId || 'BRAK',
             name: 'Świąteczna Grupa',
             createdAt: Date.now()
         };
 
-        let currentIdentityName = loadIdentityFromStorage(currentGroupId);
+        let currentZoomLevel = loadZoomLevelFromStorage();
+        let currentIdentityName = currentGroupId ? loadIdentityFromStorage(currentGroupId) : '';
         let isIdentityEditing = false;
         let activeTab = 'write';
         let editingLetterId = null;
@@ -611,13 +881,60 @@
         };
 
         let groupLetters = [];
-        let privateClaimNotes = loadPrivateNotesFromStorage(currentGroupId);
+        let privateClaimNotes = currentGroupId ? loadPrivateNotesFromStorage(currentGroupId) : {};
 
         // ==========================================
-        // 3. POMOCNICZE FUNKCJE DOM, FORMATOWANIA I STORAGE
+        // 3. POMOCNICZE FUNKCJE DOM, POWIĘKSZENIA I STORAGE
         // ==========================================
         function getEl(id) {
             return document.getElementById(id) || null;
+        }
+
+        function loadZoomLevelFromStorage() {
+            try {
+                const saved = localStorage.getItem(`mikolaj_zoom_${appId}`);
+                if (saved === 'large' || saved === 'xlarge' || saved === 'normal') {
+                    return saved;
+                }
+            } catch (e) {
+                // Ignoruj błędy localStorage
+            }
+            return 'normal';
+        }
+
+        function applyZoomLevel(level, persist = true) {
+            const validLevel = level === 'large' || level === 'xlarge' ? level : 'normal';
+            currentZoomLevel = validLevel;
+
+            if (validLevel === 'normal') {
+                document.documentElement.removeAttribute('data-zoom');
+            } else {
+                document.documentElement.setAttribute('data-zoom', validLevel);
+            }
+
+            if (persist) {
+                try {
+                    localStorage.setItem(`mikolaj_zoom_${appId}`, validLevel);
+                } catch (e) {
+                    // Ignoruj błędy localStorage
+                }
+            }
+
+            document.querySelectorAll('.zoom-btn').forEach((btn) => {
+                const btnLevel = btn.getAttribute('data-zoom-btn');
+                const isActive = btnLevel === validLevel;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+                const sizeClass = btnLevel === 'xlarge'
+                    ? 'text-base'
+                    : btnLevel === 'large'
+                        ? 'text-sm'
+                        : 'text-xs';
+
+                btn.className = isActive
+                    ? `zoom-btn px-2.5 py-1 rounded-xl ${sizeClass} font-bold transition bg-gold-400 text-pine-950 shadow-xs`
+                    : `zoom-btn px-2.5 py-1 rounded-xl ${sizeClass} font-bold transition text-parchment-100 hover:bg-pine-800`;
+            });
         }
 
         function safeText(value) {
@@ -642,13 +959,38 @@
             return code;
         }
 
-        function detectInvitedLinkMode() {
+        function sanitizeGroupId(rawValue) {
+            if (!rawValue) return '';
+            let candidate = String(rawValue).trim();
+
+            if (candidate.includes('http://') || candidate.includes('https://') || candidate.includes('grupa=') || candidate.includes('group=')) {
+                try {
+                    const parsedUrl = candidate.startsWith('http')
+                        ? new URL(candidate)
+                        : new URL(candidate, window.location.origin);
+                    const fromParam = parsedUrl.searchParams.get('grupa') || parsedUrl.searchParams.get('group');
+                    if (fromParam) candidate = fromParam.trim();
+                } catch (e) {
+                    const match = candidate.match(/(?:grupa|group)=([a-zA-Z0-9_-]+)/i);
+                    if (match && match[1]) candidate = match[1];
+                }
+            }
+
+            const cleaned = candidate.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+            if (!cleaned) return '';
+            if (/^gru-[a-z0-9]{6}$/i.test(cleaned)) {
+                return cleaned.toUpperCase();
+            }
+            return cleaned;
+        }
+
+        function hasExplicitGroupIdInUrl() {
             try {
                 const url = new URL(window.location.href);
                 const paramGroup = url.searchParams.get('grupa') || url.searchParams.get('group');
-                if (paramGroup && paramGroup.trim()) return true;
+                if (paramGroup && sanitizeGroupId(paramGroup)) return true;
                 const hashMatch = window.location.hash.match(/grupa=([a-zA-Z0-9_-]+)/);
-                if (hashMatch && hashMatch[1]) return true;
+                if (hashMatch && hashMatch[1] && sanitizeGroupId(hashMatch[1])) return true;
             } catch (e) {
                 // Ignoruj błędy parsowania URL
             }
@@ -660,19 +1002,20 @@
                 const url = new URL(window.location.href);
                 const paramGroup = url.searchParams.get('grupa') || url.searchParams.get('group');
                 if (paramGroup && paramGroup.trim()) {
-                    return paramGroup.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || generateGroupCode();
+                    return sanitizeGroupId(paramGroup);
                 }
                 const hashMatch = window.location.hash.match(/grupa=([a-zA-Z0-9_-]+)/);
                 if (hashMatch && hashMatch[1]) {
-                    return hashMatch[1].slice(0, 40);
+                    return sanitizeGroupId(hashMatch[1]);
                 }
             } catch (e) {
                 console.warn('Nie udało się odczytać parametru grupy z adresu URL:', e);
             }
-            return generateGroupCode();
+            return '';
         }
 
         function syncGroupIdToUrl(groupId) {
+            if (!groupId) return;
             try {
                 const url = new URL(window.location.href);
                 url.searchParams.set('grupa', groupId);
@@ -683,6 +1026,7 @@
         }
 
         function getGroupShareLink(groupId = currentGroupId) {
+            if (!groupId) return window.location.href;
             try {
                 const url = new URL(window.location.href);
                 url.searchParams.set('grupa', groupId);
@@ -782,7 +1126,61 @@
         }
 
         // ==========================================
-        // 4. INICJALIZACJA FIREBASE I SUBSKRYPCJE
+        // 4. OKIENKO WEJŚCIA PO ID LUB TWORZENIA GRUPY (GDY BRAK ID W URL)
+        // ==========================================
+        function openGroupEntryModal() {
+            const modal = getEl('group-entry-modal');
+            const idInput = getEl('entry-group-id-input');
+            const nameInput = getEl('entry-new-group-name-input');
+            if (idInput) idInput.value = '';
+            if (nameInput) nameInput.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            if (idInput) idInput.focus();
+            lucide.createIcons();
+        }
+
+        function closeGroupEntryModal() {
+            const modal = getEl('group-entry-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        async function joinGroupByEnteredId() {
+            const idInput = getEl('entry-group-id-input');
+            const rawVal = idInput ? idInput.value : '';
+            const cleanedId = sanitizeGroupId(rawVal);
+
+            if (!cleanedId) {
+                showToast('Wpisz poprawne ID grupy (np. GRU-A1B2C3) lub wklej link.', 'warning');
+                if (idInput) idInput.focus();
+                return;
+            }
+
+            closeGroupEntryModal();
+            isInvitedLinkMode = true;
+            showToast(`Dołączam do grupy: ${cleanedId}...`, 'info');
+            await initFirebaseAndGroup(cleanedId, 'Świąteczna Grupa');
+            showToast(`Połączono z grupą: ${cleanedId}`, 'success');
+        }
+
+        async function createGroupFromEntryModal() {
+            const nameInput = getEl('entry-new-group-name-input');
+            const name = nameInput ? nameInput.value.trim() : '';
+            const newCode = generateGroupCode();
+            closeGroupEntryModal();
+            isInvitedLinkMode = false;
+            showToast(`Tworzę nową grupę: ${name || newCode}...`, 'info');
+            await initFirebaseAndGroup(newCode, name || 'Nowa Świąteczna Grupa');
+            showToast('Utworzono nową grupę i wygenerowano link!', 'success');
+        }
+
+        // ==========================================
+        // 5. INICJALIZACJA FIREBASE I SUBSKRYPCJE
         // ==========================================
         function getGroupMetaDocRef(groupId) {
             return doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'groups', groupId);
@@ -796,8 +1194,8 @@
             const badge = getEl('sync-status-badge');
             if (!badge) return;
             badge.className = isOnline
-                ? 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900'
-                : 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+                ? 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950'
+                : 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950';
             badge.innerHTML = `
                 <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-600 animate-pulse' : 'bg-amber-600'}"></span>
                 <span>${safeText(text)}</span>
@@ -805,6 +1203,13 @@
         }
 
         async function initFirebaseAndGroup(groupId, customNameForNewGroup = null) {
+            if (!groupId) {
+                updateSyncStatus('Wybierz lub utwórz grupę', false);
+                renderAll();
+                openGroupEntryModal();
+                return;
+            }
+
             try {
                 if (typeof unsubscribeGroupMeta === 'function') {
                     unsubscribeGroupMeta();
@@ -907,7 +1312,7 @@
         }
 
         // ==========================================
-        // 5. ZARZĄDZANIE GRUPĄ I TOŻSAMOŚCIĄ
+        // 6. ZARZĄDZANIE GRUPĄ I TOŻSAMOŚCIĄ
         // ==========================================
         async function saveCurrentGroupName() {
             const input = getEl('group-name-input');
@@ -920,7 +1325,7 @@
             currentGroupMeta.name = nextName;
             renderGroupHeader();
 
-            if (firestoreDb && activeUser) {
+            if (firestoreDb && activeUser && currentGroupId) {
                 try {
                     await setDoc(getGroupMetaDocRef(currentGroupId), {
                         id: currentGroupId,
@@ -1026,7 +1431,9 @@
             setIdentityWarning('');
             currentIdentityName = cleaned;
             isIdentityEditing = false;
-            saveIdentityToStorage(currentGroupId, cleaned);
+            if (currentGroupId) {
+                saveIdentityToStorage(currentGroupId, cleaned);
+            }
 
             const identityInput = getEl('identity-input');
             if (identityInput) identityInput.value = cleaned;
@@ -1070,7 +1477,7 @@
         }
 
         // ==========================================
-        // 6. OBSŁUGA FORMULARZA LISTU I DZIEDZIN
+        // 7. OBSŁUGA FORMULARZA LISTU I DZIEDZIN
         // ==========================================
         function toggleInterest(id) {
             const idx = letterFormState.interests.indexOf(id);
@@ -1257,6 +1664,11 @@
 
         async function handleSaveLetterSubmit(event) {
             event.preventDefault();
+            if (!currentGroupId) {
+                openGroupEntryModal();
+                return;
+            }
+
             const payload = buildLetterPayloadFromForm();
 
             if (!payload.authorName) {
@@ -1371,10 +1783,10 @@
         }
 
         // ==========================================
-        // 7. ZAKLEPYWANIE PREZENTÓW I TAJNE POMYSŁY
+        // 8. ZAKLEPYWANIE PREZENTÓW I TAJNE POMYSŁY
         // ==========================================
         async function toggleClaimItem(letterId, itemType, itemId) {
-            if (!firestoreDb || !activeUser) return;
+            if (!firestoreDb || !activeUser || !currentGroupId) return;
             if (!ensureIdentityBeforeClaim()) return;
 
             const letter = groupLetters.find((l) => l.id === letterId);
@@ -1416,7 +1828,7 @@
         }
 
         async function addSecretIdeaToLetter(letterId) {
-            if (!firestoreDb || !activeUser) return;
+            if (!firestoreDb || !activeUser || !currentGroupId) return;
             if (!ensureIdentityBeforeClaim()) return;
 
             const letter = groupLetters.find((l) => l.id === letterId);
@@ -1459,11 +1871,13 @@
 
         function updatePrivateNote(noteKey, value) {
             privateClaimNotes[noteKey] = value;
-            savePrivateNotesToStorage(currentGroupId, privateClaimNotes);
+            if (currentGroupId) {
+                savePrivateNotesToStorage(currentGroupId, privateClaimNotes);
+            }
         }
 
         // ==========================================
-        // 8. ZAKŁADKI I RENDEROWANIE WIDOKÓW
+        // 9. ZAKŁADKI I RENDEROWANIE WIDOKÓW
         // ==========================================
         function switchTab(tabName) {
             activeTab = tabName;
@@ -1496,7 +1910,7 @@
 
             const groupName = currentGroupMeta.name || 'Świąteczna Grupa';
 
-            if (codeBadge) codeBadge.textContent = `kod: ${currentGroupId}`;
+            if (codeBadge) codeBadge.textContent = currentGroupId ? `kod: ${currentGroupId}` : 'kod: brak';
             if (nameDisplay) nameDisplay.textContent = groupName;
             if (nameInput && document.activeElement !== nameInput) {
                 nameInput.value = groupName;
@@ -1571,10 +1985,10 @@
                     <button
                         type="button"
                         data-interest-id="${opt.id}"
-                        class="interest-chip px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 border transition ${
+                        class="interest-chip px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 border transition ${
                             active
                                 ? 'bg-pine-800 text-parchment-50 border-pine-900 shadow-sm'
-                                : 'bg-white text-stone-700 border-stone-300 hover:border-pine-800'
+                                : 'bg-white text-stone-800 border-stone-300 hover:border-pine-800'
                         }"
                     >
                         <span>${opt.emoji}</span>
@@ -1613,10 +2027,10 @@
                 return `
                     <label
                         for="${safeId}"
-                        class="flex items-center gap-2.5 p-3 rounded-2xl border cursor-pointer transition select-none ${
+                        class="flex items-center gap-2.5 p-3.5 rounded-2xl border cursor-pointer transition select-none ${
                             checked
-                                ? 'bg-berry-600/10 border-berry-600 text-pine-950 font-semibold'
-                                : 'bg-white border-stone-200 hover:border-pine-800/50 text-stone-700'
+                                ? 'bg-berry-600/12 border-berry-600 text-pine-950 font-semibold'
+                                : 'bg-white border-stone-300 hover:border-pine-800 text-stone-800'
                         }"
                     >
                         <input
@@ -1644,7 +2058,7 @@
 
             if (!letterFormState.dreams.length) {
                 container.innerHTML = `
-                    <div class="text-center py-5 px-4 rounded-2xl border border-dashed border-stone-300 text-xs sm:text-sm text-stone-500">
+                    <div class="text-center py-5 px-4 rounded-2xl border border-dashed border-stone-300 text-xs sm:text-sm text-stone-700 leading-relaxed">
                         Nie dodano jeszcze żadnych konkretnych marzeń. Wpisz prezent powyżej i kliknij „Dodaj marzenie do listy”.
                     </div>
                 `;
@@ -1652,18 +2066,18 @@
             }
 
             container.innerHTML = letterFormState.dreams.map((dream) => `
-                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-stone-200 shadow-2xs">
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-stone-300 shadow-2xs">
                     <div class="min-w-0">
                         <div class="font-semibold text-sm text-pine-950">${safeText(dream.title)}</div>
-                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-600">
-                            ${dream.details ? `<span class="px-2 py-0.5 rounded-md bg-parchment-100 border border-stone-200">${safeText(dream.details)}</span>` : ''}
+                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-700">
+                            ${dream.details ? `<span class="px-2 py-0.5 rounded-md bg-parchment-100 border border-stone-300">${safeText(dream.details)}</span>` : ''}
                         </div>
                     </div>
                     <button
                         type="button"
                         data-remove-dream="${safeText(dream.id)}"
                         title="Usuń marzenie"
-                        class="remove-dream-btn p-2 rounded-xl text-stone-400 hover:text-berry-700 hover:bg-berry-600/10 transition shrink-0"
+                        class="remove-dream-btn p-2 rounded-xl text-stone-500 hover:text-berry-700 hover:bg-berry-600/10 transition shrink-0"
                     >
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
@@ -1686,7 +2100,7 @@
         }
 
         // ==========================================
-        // 9. RENDEROWANIE ZAKŁADKI „ZEBRANE LISTY” I „MOJE ZAKLEPANE”
+        // 10. RENDEROWANIE ZAKŁADKI „ZEBRANE LISTY” I „MOJE ZAKLEPANE”
         // ==========================================
         function renderClaimBadgeAndButton(letterId, itemType, item) {
             const claimedBy = item && item.claimedByName ? String(item.claimedByName).trim() : '';
@@ -1699,7 +2113,7 @@
                         data-claim-letter="${safeText(letterId)}"
                         data-claim-type="${safeText(itemType)}"
                         data-claim-id="${safeText(item.id)}"
-                        class="claim-action-btn px-3 py-1.5 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
+                        class="claim-action-btn px-3.5 py-2 rounded-xl bg-pine-800 hover:bg-pine-900 text-parchment-50 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
                     >
                         <i data-lucide="gift" class="w-3.5 h-3.5"></i>
                         <span>Zaklep prezent</span>
@@ -1714,7 +2128,7 @@
                         data-claim-letter="${safeText(letterId)}"
                         data-claim-type="${safeText(itemType)}"
                         data-claim-id="${safeText(item.id)}"
-                        class="claim-action-btn px-3 py-1.5 rounded-xl bg-gold-400 hover:bg-gold-500 text-pine-950 text-xs font-bold inline-flex items-center gap-1.5 transition shrink-0"
+                        class="claim-action-btn px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-500 text-pine-950 text-xs font-bold inline-flex items-center gap-1.5 transition shrink-0"
                     >
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                         <span>Zaklepane przez Ciebie</span>
@@ -1723,7 +2137,7 @@
             }
 
             return `
-                <span class="px-3 py-1.5 rounded-xl bg-berry-600/15 text-berry-800 border border-berry-600/30 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <span class="px-3.5 py-2 rounded-xl bg-berry-600/15 text-berry-800 border border-berry-600/35 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
                     <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                     <span>Zaklepane (przez: ${safeText(claimedBy)})</span>
                 </span>
@@ -1741,7 +2155,7 @@
                     <div class="md:col-span-2 card-surface rounded-3xl p-8 text-center">
                         <div class="text-4xl mb-2">🎄</div>
                         <h2 class="font-serif text-xl font-bold text-pine-950">W tej grupie nie ma jeszcze żadnych listów</h2>
-                        <p class="text-sm text-stone-600 mt-1 max-w-md mx-auto">
+                        <p class="text-sm text-stone-700 mt-1 max-w-md mx-auto leading-relaxed">
                             Wypełnij swój list w pierwszej zakładce lub wyślij link do grupy bliskim, aby każdy mógł dopisać swoje inspiracje.
                         </p>
                     </div>
@@ -1755,29 +2169,29 @@
                 const interestChips = (letter.interests || []).map((id) => {
                     const opt = INTEREST_OPTIONS.find((o) => o.id === id);
                     const label = opt ? `${opt.emoji} ${opt.label}` : id;
-                    return `<span class="px-2.5 py-1 rounded-full bg-pine-800/10 text-pine-950 text-xs font-medium">${safeText(label)}</span>`;
+                    return `<span class="px-2.5 py-1 rounded-full bg-pine-800/12 text-pine-950 text-xs font-medium">${safeText(label)}</span>`;
                 }).join('');
 
                 const categoryChips = (letter.categories || []).map((key) => {
                     const label = getCategoryLabelByKey(key);
-                    return `<span class="px-2.5 py-1 rounded-full bg-berry-600/10 text-berry-800 text-xs font-medium">${safeText(label)}</span>`;
+                    return `<span class="px-2.5 py-1 rounded-full bg-berry-600/12 text-berry-800 text-xs font-medium">${safeText(label)}</span>`;
                 }).join('');
 
                 let dreamsBlockHtml = '';
                 if (!letter.dreams || !letter.dreams.length) {
-                    dreamsBlockHtml = `<p class="text-xs text-stone-500 italic">Brak wpisanych konkretnych prezentów.</p>`;
+                    dreamsBlockHtml = `<p class="text-xs text-stone-600 italic">Brak wpisanych konkretnych prezentów.</p>`;
                 } else if (isOwn) {
                     dreamsBlockHtml = `
-                        <div class="mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-center gap-2">
-                            <i data-lucide="eye-off" class="w-4 h-4 shrink-0 text-amber-700"></i>
+                        <div class="mb-2.5 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center gap-2 leading-relaxed">
+                            <i data-lucide="eye-off" class="w-4 h-4 shrink-0 text-amber-800"></i>
                             <span>To Twój list — nie możesz rezerwować własnych prezentów, a statusy zaklepania są ukryte, aby nie psuć niespodzianki.</span>
                         </div>
                         <ul class="space-y-2">
                             ${letter.dreams.map((d) => `
-                                <li class="p-3 rounded-xl bg-parchment-100/80 border border-stone-200/90">
+                                <li class="p-3 rounded-xl bg-parchment-100/90 border border-stone-300">
                                     <div class="font-semibold text-sm text-pine-950">${safeText(d.title)}</div>
                                     ${d.details ? `
-                                        <div class="flex flex-wrap gap-2 mt-1 text-xs text-stone-600">
+                                        <div class="flex flex-wrap gap-2 mt-1 text-xs text-stone-700">
                                             <span>${safeText(d.details)}</span>
                                         </div>
                                     ` : ''}
@@ -1789,11 +2203,11 @@
                     dreamsBlockHtml = `
                         <ul class="space-y-2">
                             ${letter.dreams.map((d) => `
-                                <li class="p-3 rounded-xl bg-parchment-100/80 border border-stone-200/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                <li class="p-3 rounded-xl bg-parchment-100/90 border border-stone-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                                     <div class="min-w-0">
                                         <div class="font-semibold text-sm text-pine-950">${safeText(d.title)}</div>
                                         ${d.details ? `
-                                            <div class="flex flex-wrap gap-2 mt-0.5 text-xs text-stone-600">
+                                            <div class="flex flex-wrap gap-2 mt-0.5 text-xs text-stone-700">
                                                 <span>${safeText(d.details)}</span>
                                             </div>
                                         ` : ''}
@@ -1808,10 +2222,10 @@
                 let secretIdeasHtml = '';
                 if (!isOwn) {
                     const existingSecretItems = (letter.extraIdeas || []).map((idea) => `
-                        <li class="p-2.5 rounded-xl bg-white border border-gold-400/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <li class="p-2.5 rounded-xl bg-white border border-gold-400/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div class="min-w-0 text-xs">
                                 <span class="font-semibold text-pine-950">${safeText(idea.title)}</span>
-                                ${idea.addedByName ? `<span class="block text-[11px] text-stone-500 mt-0.5">Pomysł od: ${safeText(idea.addedByName)}</span>` : ''}
+                                ${idea.addedByName ? `<span class="block text-[11px] text-stone-600 mt-0.5">Pomysł od: ${safeText(idea.addedByName)}</span>` : ''}
                             </div>
                             ${renderClaimBadgeAndButton(letter.id, 'extra', idea)}
                         </li>
@@ -1829,7 +2243,7 @@
                                     type="text"
                                     id="secret-title-${safeText(letter.id)}"
                                     placeholder="Dodaj tajny pomysł spoza listy..."
-                                    class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs text-stone-800 focus:border-pine-800 outline-none"
+                                    class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs text-stone-900 focus:border-pine-800 outline-none"
                                 >
                                 <button
                                     type="button"
@@ -1839,7 +2253,7 @@
                                     Dodaj pomysł
                                 </button>
                             </div>
-                            <label class="mt-2 inline-flex items-center gap-1.5 text-[11px] text-stone-600 cursor-pointer select-none">
+                            <label class="mt-2.5 inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer select-none">
                                 <input type="checkbox" id="secret-claim-${safeText(letter.id)}" checked class="rounded accent-berry-600">
                                 <span>Od razu zaklep ten pomysł dla siebie</span>
                             </label>
@@ -1850,11 +2264,11 @@
                 return `
                     <article class="card-surface rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
                         <div>
-                            <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-stone-200/80">
+                            <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-stone-200">
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h3 class="font-serif text-xl font-bold text-pine-950">${safeText(letter.authorName)}</h3>
-                                        ${isOwn ? '<span class="px-2.5 py-0.5 rounded-full bg-gold-400/35 text-pine-950 text-[11px] font-bold">Twój list</span>' : ''}
+                                        ${isOwn ? '<span class="px-2.5 py-0.5 rounded-full bg-gold-400/45 text-pine-950 text-[11px] font-bold">Twój list</span>' : ''}
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
@@ -1862,7 +2276,7 @@
                                         type="button"
                                         data-copy-letter="${safeText(letter.id)}"
                                         title="Kopiuj treść listu"
-                                        class="copy-letter-item-btn p-2 rounded-xl border border-stone-200 text-stone-600 hover:text-pine-950 hover:bg-parchment-100 transition"
+                                        class="copy-letter-item-btn p-2 rounded-xl border border-stone-300 text-stone-700 hover:text-pine-950 hover:bg-parchment-100 transition"
                                     >
                                         <i data-lucide="copy" class="w-4 h-4"></i>
                                     </button>
@@ -1871,7 +2285,7 @@
                                             type="button"
                                             data-edit-letter="${safeText(letter.id)}"
                                             title="Edytuj list"
-                                            class="edit-letter-item-btn p-2 rounded-xl border border-stone-200 text-stone-600 hover:text-berry-700 hover:bg-berry-600/10 transition"
+                                            class="edit-letter-item-btn p-2 rounded-xl border border-stone-300 text-stone-700 hover:text-berry-700 hover:bg-berry-600/10 transition"
                                         >
                                             <i data-lucide="pencil" class="w-4 h-4"></i>
                                         </button>
@@ -1879,21 +2293,21 @@
                                 </div>
                             </div>
 
-                            ${interestChips ? `<div class="mb-3"><div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">Zainteresowania</div><div class="flex flex-wrap gap-1.5">${interestChips}</div></div>` : ''}
-                            ${letter.interestsNotes ? `<p class="text-xs sm:text-sm text-stone-700 mb-3.5 leading-relaxed">${safeText(letter.interestsNotes)}</p>` : ''}
+                            ${interestChips ? `<div class="mb-3"><div class="text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">Zainteresowania</div><div class="flex flex-wrap gap-1.5">${interestChips}</div></div>` : ''}
+                            ${letter.interestsNotes ? `<p class="text-xs sm:text-sm text-stone-800 mb-3.5 leading-relaxed">${safeText(letter.interestsNotes)}</p>` : ''}
 
-                            ${categoryChips ? `<div class="mb-3"><div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">Ulubione dziedziny prezentów</div><div class="flex flex-wrap gap-1.5">${categoryChips}</div></div>` : ''}
-                            ${letter.categoriesTip ? `<p class="text-xs text-stone-600 mb-4">💡 <span class="italic">${safeText(letter.categoriesTip)}</span></p>` : ''}
+                            ${categoryChips ? `<div class="mb-3"><div class="text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">Ulubione dziedziny prezentów</div><div class="flex flex-wrap gap-1.5">${categoryChips}</div></div>` : ''}
+                            ${letter.categoriesTip ? `<p class="text-xs sm:text-sm text-stone-700 mb-4 leading-relaxed">💡 <span class="italic">${safeText(letter.categoriesTip)}</span></p>` : ''}
 
                             <div class="mb-4">
-                                <div class="text-[11px] font-bold uppercase tracking-wider text-pine-900 mb-2">O czym marzę w tym roku</div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-pine-950 mb-2">O czym marzę w tym roku</div>
                                 ${dreamsBlockHtml}
                             </div>
 
                             ${letter.avoid ? `
-                                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80">
-                                    <div class="text-[11px] font-bold uppercase tracking-wider text-rose-900 mb-0.5">Czego lepiej nie kupować</div>
-                                    <p class="text-xs sm:text-sm text-stone-800">${safeText(letter.avoid)}</p>
+                                <div class="p-3 rounded-xl bg-rose-50 border border-rose-300">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-rose-950 mb-0.5">Czego lepiej nie kupować</div>
+                                    <p class="text-xs sm:text-sm text-stone-900 leading-relaxed">${safeText(letter.avoid)}</p>
                                 </div>
                             ` : ''}
                         </div>
@@ -1948,7 +2362,7 @@
                         <div class="card-surface rounded-3xl p-8 text-center">
                             <div class="text-4xl mb-2">🎁</div>
                             <h2 class="font-serif text-xl font-bold text-pine-950">Najpierw wybierz swoje imię w grupie</h2>
-                            <p class="text-sm text-stone-600 mt-1 max-w-md mx-auto">
+                            <p class="text-sm text-stone-700 mt-1 max-w-md mx-auto leading-relaxed">
                                 Wpisz swoje imię w górnym pasku „Twoje imię w tej grupie”, aby zobaczyć zaklepane przez siebie prezenty.
                             </p>
                         </div>
@@ -2004,7 +2418,7 @@
                     <div class="card-surface rounded-3xl p-8 text-center">
                         <div class="text-4xl mb-2">🎀</div>
                         <h2 class="font-serif text-xl font-bold text-pine-950">Nie masz jeszcze zaklepanych prezentów</h2>
-                        <p class="text-sm text-stone-600 mt-1 max-w-md mx-auto">
+                        <p class="text-sm text-stone-700 mt-1 max-w-md mx-auto leading-relaxed">
                             Wejdź w zakładkę „Zebrane listy w grupie” i kliknij „Zaklep prezent” przy wybranym pomyśle dla bliskich.
                         </p>
                     </div>
@@ -2033,7 +2447,7 @@
                             const noteKey = `${entry.letterId}::${entry.itemId}`;
                             const noteVal = privateClaimNotes[noteKey] || '';
                             return `
-                                <div class="p-4 rounded-2xl bg-parchment-100/80 border border-stone-200">
+                                <div class="p-4 rounded-2xl bg-parchment-100/90 border border-stone-300">
                                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                                         <div>
                                             <div class="font-semibold text-sm text-pine-950 flex items-center gap-2 flex-wrap">
@@ -2041,7 +2455,7 @@
                                                 ${entry.isSecret ? '<span class="px-2 py-0.5 rounded-full bg-berry-600/15 text-berry-800 text-[10px] font-bold uppercase">Tajny pomysł</span>' : ''}
                                             </div>
                                             ${entry.details ? `
-                                                <div class="flex flex-wrap gap-2 mt-1 text-xs text-stone-600">
+                                                <div class="flex flex-wrap gap-2 mt-1 text-xs text-stone-700">
                                                     <span>${safeText(entry.details)}</span>
                                                 </div>
                                             ` : ''}
@@ -2052,7 +2466,7 @@
                                             data-release-letter="${safeText(entry.letterId)}"
                                             data-release-type="${safeText(entry.itemType)}"
                                             data-release-id="${safeText(entry.itemId)}"
-                                            class="release-claim-btn px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-berry-700 border border-berry-600/30 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
+                                            class="release-claim-btn px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-berry-700 border border-berry-600/40 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
                                         >
                                             <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
                                             <span>Zwolnij rezerwację</span>
@@ -2060,7 +2474,7 @@
                                     </div>
 
                                     <div class="mt-3">
-                                        <label for="note-${safeText(noteKey)}" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">
+                                        <label for="note-${safeText(noteKey)}" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">
                                             Prywatna notatka (np. gdzie schowany, link do sklepu)
                                         </label>
                                         <input
@@ -2069,7 +2483,7 @@
                                             data-note-key="${safeText(noteKey)}"
                                             value="${safeText(noteVal)}"
                                             placeholder="Wpisz prywatną notatkę widoczną tylko dla Ciebie..."
-                                            class="private-note-input w-full px-3 py-2 rounded-xl bg-white border border-stone-300 focus:border-pine-800 outline-none text-xs text-stone-800 transition"
+                                            class="private-note-input w-full px-3.5 py-2 rounded-xl bg-white border border-stone-300 focus:border-pine-800 outline-none text-xs text-stone-900 transition"
                                         >
                                     </div>
                                 </div>
@@ -2111,8 +2525,25 @@
         }
 
         // ==========================================
-        // 10. DEKORACJA ŚNIEGIEM I PODPIĘCIE ZDARZEŃ
+        // 11. LAMPKI CHOINKOWE, ŚNIEG I PODPIĘCIE ZDARZEŃ
         // ==========================================
+        function createChristmasLights() {
+            const bar = getEl('christmas-lights-bar');
+            if (!bar) return;
+            const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 1200;
+            const bulbCount = Math.max(8, Math.min(48, Math.round(viewportWidth / 68)));
+            const html = [];
+            for (let i = 0; i < bulbCount; i++) {
+                html.push(`
+                    <span class="bulb-item">
+                        <span class="bulb-cap"></span>
+                        <span class="bulb-glass"></span>
+                    </span>
+                `);
+            }
+            bar.innerHTML = html.join('');
+        }
+
         function createSnowflakes() {
             const snowLayer = getEl('snow-layer');
             if (!snowLayer) return;
@@ -2130,6 +2561,24 @@
         }
 
         function bindEvents() {
+            window.addEventListener('resize', createChristmasLights);
+
+            // Przełącznik powiększenia widoku
+            document.querySelectorAll('.zoom-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const level = btn.getAttribute('data-zoom-btn');
+                    if (level) {
+                        applyZoomLevel(level, true);
+                        const labels = {
+                            normal: 'Standardowy rozmiar widoku (100%)',
+                            large: 'Powiększony widok (115%)',
+                            xlarge: 'Duże powiększenie widoku (130%)'
+                        };
+                        showToast(labels[level] || 'Zmieniono rozmiar widoku.', 'info');
+                    }
+                });
+            });
+
             // Zakładki
             document.querySelectorAll('.tab-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
@@ -2137,6 +2586,31 @@
                     if (tab) switchTab(tab);
                 });
             });
+
+            // Okienko wejścia po ID lub utworzenia nowej grupy (gdy brak ID w URL)
+            const entryJoinBtn = getEl('entry-join-group-btn');
+            const entryGroupIdInput = getEl('entry-group-id-input');
+            const entryCreateBtn = getEl('entry-create-group-btn');
+            const entryNewGroupNameInput = getEl('entry-new-group-name-input');
+
+            if (entryJoinBtn) entryJoinBtn.addEventListener('click', joinGroupByEnteredId);
+            if (entryGroupIdInput) {
+                entryGroupIdInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        joinGroupByEnteredId();
+                    }
+                });
+            }
+            if (entryCreateBtn) entryCreateBtn.addEventListener('click', createGroupFromEntryModal);
+            if (entryNewGroupNameInput) {
+                entryNewGroupNameInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        createGroupFromEntryModal();
+                    }
+                });
+            }
 
             // Grupa i link
             const saveGroupBtn = getEl('save-group-name-btn');
@@ -2254,6 +2728,8 @@
 
         // Start aplikacji po załadowaniu DOM
         document.addEventListener('DOMContentLoaded', () => {
+            applyZoomLevel(currentZoomLevel, false);
+            createChristmasLights();
             createSnowflakes();
             bindEvents();
             switchTab('write');
